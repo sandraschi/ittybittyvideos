@@ -117,7 +117,7 @@ def test_settings_save_provider(tmp_path, monkeypatch, client):
 
     resp = client.put(
         "/api/v1/settings",
-        json={"videogen_llm_provider": "deepseek", "deepseek_model": "deepseek-v4-flash"},
+        json={"videogen_llm_provider": "deepseek", "deepseek_model": "deepseek-flash"},
     )
     assert resp.status_code == 200
     assert resp.json()["success"] is True
