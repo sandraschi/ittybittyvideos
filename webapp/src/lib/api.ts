@@ -309,6 +309,9 @@ export interface AppSettings {
   google_ai_mcp_url: string;
   veo_ready: boolean;
   omni_ready: boolean;
+  bfl_api_key_set?: boolean;
+  bfl_api_key_hint?: string;
+  flux_ready?: boolean;
   jellyfin_server_url?: string;
   jellyfin_api_key_set?: boolean;
   jellyfin_api_key_hint?: string;
@@ -346,6 +349,7 @@ export interface SettingsSavePayload {
   coverr_api_key?: string;
   cogvideo_url?: string;
   google_api_key?: string;
+  bfl_api_key?: string;
   google_cloud_project?: string;
   google_cloud_location?: string;
   google_ai_mcp_url?: string;

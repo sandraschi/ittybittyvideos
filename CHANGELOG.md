@@ -9,6 +9,10 @@ Versioning tracks the Python package in `pyproject.toml`.
 
 ## [Unreleased]
 
+### Added
+
+- **FLUX 3.1 Video (Black Forest Labs)** as a stock provider (`VIDEOGEN_STOCK_PROVIDER=flux`): `services/bfl_video.py`, `providers/stock_flux.py`. Hosted reference-to-video, 5-20 s per clip with synchronized audio, `hd`/`fhd`/`qhd`/`uhd`, `quality`/`fast` (`BFL_MODE`, `BFL_RESOLUTION`). Needs `BFL_API_KEY` (Settings -> stock provider -> FLUX 3.1 Video). Registered in the provider list, Settings UI, stock status and the AI stock look providers.
+
 ### Fixed
 
 - **Tauri build:** Rust brotli/alloc-no-stdlib conflict; PyInstaller path mismatch (hyphen → underscore in `src` dirs); TS unused imports / `useRef` / `import.meta.env`.

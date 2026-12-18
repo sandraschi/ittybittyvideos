@@ -6,7 +6,7 @@ export type VisualLookValues = {
   visual_tone: string;
 };
 
-export const AI_STOCK_PROVIDERS = new Set(["localgen", "cogvideo", "veo", "omni"]);
+export const AI_STOCK_PROVIDERS = new Set(["localgen", "cogvideo", "veo", "omni", "flux"]);
 
 export const VISUAL_LOOK_CATALOG = {
   styles: [

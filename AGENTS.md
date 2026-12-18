@@ -43,7 +43,7 @@
 ## Provider registry
 
 - **LLM:** deepseek, openai, lmstudio, ollama (+ custom script bypasses LLM)
-- **Stock:** pexels (default), jellyfin, plex, veo, omni, localgen (cogvideo alias)
+- **Stock:** pexels (default), jellyfin, plex, veo, omni, flux (FLUX 3.1 Video, BFL), localgen (cogvideo alias)
 - **TTS:** edge-tts (default), cosyvoice optional
 
 ## Conventions
