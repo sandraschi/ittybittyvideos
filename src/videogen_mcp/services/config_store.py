@@ -35,6 +35,10 @@ ENV_KEYS_ORDER = [
     "GOOGLE_AI_MCP_URL",
     "GOOGLE_VEO_MODEL",
     "GOOGLE_OMNI_MODEL",
+    "BFL_API_KEY",
+    "BFL_VIDEO_MODEL",
+    "BFL_MODE",
+    "BFL_RESOLUTION",
     "JELLYFIN_SERVER_URL",
     "JELLYFIN_API_KEY",
     "PLEX_URL",
@@ -60,6 +64,7 @@ SECRET_KEYS = frozenset(
         "COVERR_API_KEY",
         "LMSTUDIO_API_KEY",
         "GOOGLE_API_KEY",
+        "BFL_API_KEY",
         "JELLYFIN_API_KEY",
         "PLEX_TOKEN",
     }
@@ -104,6 +109,9 @@ class SettingsPublic(BaseModel):
     google_ai_mcp_url: str = ""
     veo_ready: bool = False
     omni_ready: bool = False
+    bfl_api_key_set: bool = False
+    bfl_api_key_hint: str = ""
+    flux_ready: bool = False
     jellyfin_server_url: str = ""
     jellyfin_api_key_set: bool = False
     jellyfin_api_key_hint: str = ""
@@ -139,6 +147,10 @@ class SettingsUpdate(BaseModel):
     google_ai_mcp_url: str | None = None
     google_veo_model: str | None = None
     google_omni_model: str | None = None
+    bfl_api_key: str | None = None
+    bfl_video_model: str | None = None
+    bfl_mode: str | None = None
+    bfl_resolution: str | None = None
     jellyfin_server_url: str | None = None
     jellyfin_api_key: str | None = None
     plex_url: str | None = None
@@ -234,6 +246,10 @@ def settings_update_to_env(payload: SettingsUpdate) -> dict[str, str | None]:
         "google_ai_mcp_url": "GOOGLE_AI_MCP_URL",
         "google_veo_model": "GOOGLE_VEO_MODEL",
         "google_omni_model": "GOOGLE_OMNI_MODEL",
+        "bfl_api_key": "BFL_API_KEY",
+        "bfl_video_model": "BFL_VIDEO_MODEL",
+        "bfl_mode": "BFL_MODE",
+        "bfl_resolution": "BFL_RESOLUTION",
         "jellyfin_server_url": "JELLYFIN_SERVER_URL",
         "jellyfin_api_key": "JELLYFIN_API_KEY",
         "plex_url": "PLEX_URL",

@@ -1,4 +1,4 @@
-"""Visual look selectors for AI-generated footage prompts (LocalGen, Veo, Omni)."""
+"""Visual look selectors for AI-generated footage prompts (LocalGen, Veo, Omni, FLUX)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field
 
-AI_STOCK_PROVIDERS = frozenset({"localgen", "cogvideo", "veo", "omni"})
+AI_STOCK_PROVIDERS = frozenset({"localgen", "cogvideo", "veo", "omni", "flux"})
 
 LOOK_CATALOG: dict[str, list[dict[str, str]]] = {
     "styles": [

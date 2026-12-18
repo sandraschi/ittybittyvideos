@@ -61,6 +61,7 @@ def get_llm(name: str | None = None) -> LLMProvider:
 
 def get_stock(name: str | None = None) -> StockProvider:
     import videogen_mcp.providers.stock_coverr  # noqa: F401
+    import videogen_mcp.providers.stock_flux  # noqa: F401
     import videogen_mcp.providers.stock_google  # noqa: F401
     import videogen_mcp.providers.stock_library  # noqa: F401
     import videogen_mcp.providers.stock_localgen  # noqa: F401
@@ -109,6 +110,7 @@ def list_providers() -> dict[str, list[str]]:
     import videogen_mcp.providers.llm_openai  # noqa: F401
     import videogen_mcp.providers.llm_qwen  # noqa: F401
     import videogen_mcp.providers.stock_coverr  # noqa: F401
+    import videogen_mcp.providers.stock_flux  # noqa: F401
     import videogen_mcp.providers.stock_google  # noqa: F401
     import videogen_mcp.providers.stock_library  # noqa: F401
     import videogen_mcp.providers.stock_localgen  # noqa: F401

@@ -43,6 +43,14 @@ class Settings(BaseSettings):
     google_veo_model: str = "veo-3.1-preview-002"
     google_omni_model: str = "gemini-omni-flash"
 
+    # FLUX 3.1 Video (Black Forest Labs) - hosted reference-to-video, 5-20 s with audio.
+    # Docs checked 2026-12-18: docs.bfl.ai/flux_3_1/flux31_video_overview.
+    bfl_api_key: str = ""
+    bfl_api_url: str = "https://api.bfl.ai/v1"
+    bfl_video_model: str = "flux-3.1-video"
+    bfl_mode: str = "quality"  # quality | fast
+    bfl_resolution: str = "hd"  # hd | fhd | qhd | uhd
+
     jellyfin_server_url: str = ""
     jellyfin_url: str = ""
     jellyfin_api_key: str = ""
