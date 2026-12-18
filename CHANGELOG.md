@@ -13,6 +13,11 @@ Versioning tracks the Python package in `pyproject.toml`.
 
 - **FLUX 3.1 Video (Black Forest Labs)** as a stock provider (`VIDEOGEN_STOCK_PROVIDER=flux`): `services/bfl_video.py`, `providers/stock_flux.py`. Hosted reference-to-video, 5-20 s per clip with synchronized audio, `hd`/`fhd`/`qhd`/`uhd`, `quality`/`fast` (`BFL_MODE`, `BFL_RESOLUTION`). Needs `BFL_API_KEY` (Settings -> stock provider -> FLUX 3.1 Video). Registered in the provider list, Settings UI, stock status and the AI stock look providers.
 
+### Removed
+
+- **LocalGen Studio LongCat preset and continuation tab:** the UI listed `longcat-video-13b` as the default engine and posted "Video Continuation" to `/api/extend`; neither the backend nor the endpoint ever existed in this repo. Engine cards are now read-only info (the sidecar picks its engine from `LOCALGEN_BACKEND`) and the tech card shows live health values. `tests/test_localgen_longcat.py` (stale, tested the absent backend) is deleted.
+  LongCat-Video was evaluated on 2026-12-18 and deliberately not restored: released 2025-10-25, no diffusers pipeline (issue #12709 still open), official code tested at 48-80 GB VRAM (48 GB with spatial-refine-only hacks; not viable on a 24 GB 4090 without a community ComfyUI wrapper), about 83 GB of weights, silent output, and text/image-to-video quality trails Wan 2.2 which LocalGen already ships as default. Its one edge (minutes-long continuation) is not needed for short clips.
+
 ### Fixed
 
 - **Tauri build:** Rust brotli/alloc-no-stdlib conflict; PyInstaller path mismatch (hyphen → underscore in `src` dirs); TS unused imports / `useRef` / `import.meta.env`.

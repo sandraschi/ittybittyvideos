@@ -3,13 +3,11 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   Sparkles,
   Video,
-  Layers,
   Cpu,
   CheckCircle2,
   AlertCircle,
   Download,
-  RefreshCw,
-  Film
+  RefreshCw
 } from "lucide-react";
 
 interface LocalGenHealth {
@@ -30,16 +28,6 @@ interface LocalGenHealth {
 
 const BACKEND_PRESETS = [
   {
-    id: "longcat-video-13b",
-    name: "LongCat-Video 13.6B",
-    tag: "DiT Continuation",
-    badge: "2026 SOTA",
-    badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/30",
-    desc: "13.6B Dense DiT pretrained on Video Continuation. 720p @ 30 FPS.",
-    vram: "16–24 GB VRAM",
-    supportsExtend: true,
-  },
-  {
     id: "wan22-14b",
     name: "Wan 2.2 T2V 14B",
     tag: "Text-to-Video",
@@ -47,7 +35,6 @@ const BACKEND_PRESETS = [
     badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
     desc: "High-fidelity text-to-video generation by Wan-AI. 16 FPS.",
     vram: "14–24 GB VRAM",
-    supportsExtend: false,
   },
   {
     id: "wan22-5b",
@@ -57,7 +44,6 @@ const BACKEND_PRESETS = [
     badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
     desc: "Lightweight 5B text & image-to-video model for rapid drafting. 24 FPS.",
     vram: "8–12 GB VRAM",
-    supportsExtend: false,
   },
   {
     id: "cogvideo-2b",
@@ -67,15 +53,11 @@ const BACKEND_PRESETS = [
     badgeColor: "bg-zinc-500/20 text-zinc-400 border-zinc-500/30",
     desc: "Legacy 2B model by THUDM. 8 FPS output.",
     vram: "6–8 GB VRAM",
-    supportsExtend: false,
   },
 ];
 
 export default function LocalGenStudio() {
-  const [activeTab, setActiveTab] = useState<"generate" | "extend">("generate");
-  const [selectedBackend, setSelectedBackend] = useState("longcat-video-13b");
   const [prompt, setPrompt] = useState("A majestic lion walking through a sunlit tropical rainforest, 8k resolution, cinematic lighting");
-  const [extendPrompt, setExtendPrompt] = useState("The camera pans upwards toward the canopy as sunlight breaks through the leaves");
   const [aspect, setAspect] = useState("16:9");
   const [numFrames, setNumFrames] = useState(81);
   const [guidanceScale, setGuidanceScale] = useState(4.5);
@@ -95,15 +77,14 @@ export default function LocalGenStudio() {
 
   const generateMutation = useMutation({
     mutationFn: async () => {
-      const endpoint = activeTab === "extend" ? "/api/extend" : "/api/generate";
       const payload = {
-        prompt: activeTab === "extend" ? extendPrompt : prompt,
+        prompt,
         aspect,
         num_frames: numFrames,
         guidance_scale: guidanceScale,
       };
 
-      const res = await fetch(`http://localhost:8188${endpoint}`, {
+      const res = await fetch("http://localhost:8188/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -129,12 +110,13 @@ export default function LocalGenStudio() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold tracking-tight">LocalGen Studio</h1>
-            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
-              LongCat 13.6B & Wan 2.2
+            <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">
+              Wan 2.2 LocalGen
             </span>
           </div>
           <p className="text-sm text-zinc-400 mt-1">
-            Local AI video synthesis sidecar engine. Generate and extend high-fidelity videos on GPU.
+            Local AI video synthesis sidecar engine. Generates clips on your GPU; the engine is set by
+            the sidecar's LOCALGEN_BACKEND.
           </p>
         </div>
 
@@ -172,7 +154,7 @@ export default function LocalGenStudio() {
           </div>
 
           <div className="text-right text-xs font-mono text-zinc-500">
-            <div>Engine: {health?.backend || selectedBackend}</div>
+            <div>Engine: {health?.backend || "not running"}</div>
             <div>Loaded: {health?.model_loaded ? "Yes" : "Lazy (on first frame)"}</div>
           </div>
         </div>
@@ -181,17 +163,16 @@ export default function LocalGenStudio() {
       {/* Backend Selection Cards */}
       <div>
         <label className="text-xs font-semibold text-zinc-400 tracking-wide uppercase mb-3 block">
-          Select AI Video Engine
+          LocalGen Engines (set LOCALGEN_BACKEND on the sidecar to switch)
         </label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {BACKEND_PRESETS.map((b) => (
             <div
               key={b.id}
-              onClick={() => setSelectedBackend(b.id)}
-              className={`cursor-pointer rounded-lg border p-3.5 transition-all ${
-                selectedBackend === b.id
-                  ? "border-blue-500 bg-blue-500/10 shadow-lg shadow-blue-500/5"
-                  : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700 hover:bg-zinc-900"
+              className={`rounded-lg border p-3.5 ${
+                health?.backend === b.id
+                  ? "border-blue-500 bg-blue-500/10"
+                  : "border-zinc-800 bg-zinc-900/40"
               }`}
             >
               <div className="flex items-center justify-between mb-2">
@@ -202,12 +183,6 @@ export default function LocalGenStudio() {
               </div>
               <h3 className="text-sm font-bold text-zinc-200">{b.name}</h3>
               <p className="text-xs text-zinc-400 mt-1 line-clamp-2">{b.desc}</p>
-              {b.supportsExtend && (
-                <div className="mt-2.5 flex items-center gap-1 text-[10px] font-medium text-purple-400">
-                  <Layers className="w-3 h-3" />
-                  Supports Video Extension
-                </div>
-              )}
             </div>
           ))}
         </div>
@@ -217,56 +192,19 @@ export default function LocalGenStudio() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Generation Controls */}
         <div className="lg:col-span-7 space-y-4 rounded-xl border border-zinc-800 bg-zinc-900/70 p-5">
-          {/* Mode Switch Tabs */}
-          <div className="flex rounded-lg bg-zinc-950 p-1 border border-zinc-800">
-            <button
-              onClick={() => setActiveTab("generate")}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-md transition-colors ${
-                activeTab === "generate" ? "bg-zinc-800 text-white shadow-sm" : "text-zinc-400 hover:text-zinc-200"
-              }`}
-            >
-              <Film className="w-3.5 h-3.5" />
-              Text-to-Video (T2V)
-            </button>
-            <button
-              onClick={() => setActiveTab("extend")}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-semibold rounded-md transition-colors ${
-                activeTab === "extend" ? "bg-purple-900/60 text-purple-200 border border-purple-500/30" : "text-zinc-400 hover:text-zinc-200"
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              Video Continuation (LongCat)
-            </button>
-          </div>
-
           {/* Prompt Section */}
-          {activeTab === "generate" ? (
-            <div>
-              <label className="text-xs font-medium text-zinc-300 block mb-1.5">
-                Video Generation Prompt
-              </label>
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                rows={4}
-                className="w-full rounded-lg bg-zinc-950 border border-zinc-800 p-3 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-blue-500 transition-colors"
-                placeholder="Describe your scene in detail..."
-              />
-            </div>
-          ) : (
-            <div>
-              <label className="text-xs font-medium text-purple-300 block mb-1.5">
-                Continuation Prompt (Extend Clip)
-              </label>
-              <textarea
-                value={extendPrompt}
-                onChange={(e) => setExtendPrompt(e.target.value)}
-                rows={4}
-                className="w-full rounded-lg bg-zinc-950 border border-purple-900/50 p-3 text-sm text-purple-100 placeholder-zinc-600 focus:outline-none focus:border-purple-500 transition-colors"
-                placeholder="Describe what happens next in the extended video..."
-              />
-            </div>
-          )}
+          <div>
+            <label className="text-xs font-medium text-zinc-300 block mb-1.5">
+              Video Generation Prompt
+            </label>
+            <textarea
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              rows={4}
+              className="w-full rounded-lg bg-zinc-950 border border-zinc-800 p-3 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-blue-500 transition-colors"
+              placeholder="Describe your scene in detail..."
+            />
+          </div>
 
           {/* Aspect Ratio Picker */}
           <div>
@@ -327,11 +265,7 @@ export default function LocalGenStudio() {
           <button
             onClick={() => generateMutation.mutate()}
             disabled={generateMutation.isPending}
-            className={`w-full py-3 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-all ${
-              activeTab === "extend"
-                ? "bg-purple-600 hover:bg-purple-500 text-white shadow-lg shadow-purple-600/20"
-                : "bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/20"
-            } disabled:opacity-50 disabled:cursor-not-allowed`}
+            className="w-full py-3 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-all bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {generateMutation.isPending ? (
               <>
@@ -341,7 +275,7 @@ export default function LocalGenStudio() {
             ) : (
               <>
                 <Sparkles className="w-4 h-4" />
-                {activeTab === "extend" ? "Extend Video with LongCat-Video" : "Generate Video Clip"}
+                Generate Video Clip
               </>
             )}
           </button>
@@ -397,20 +331,20 @@ export default function LocalGenStudio() {
             </h4>
             <div className="space-y-1.5 text-xs text-zinc-400">
               <div className="flex justify-between">
-                <span>Model Architecture</span>
-                <span className="font-mono text-zinc-200">13.6B Dense DiT</span>
+                <span>Model</span>
+                <span className="font-mono text-zinc-200">{health?.model_id || "-"}</span>
               </div>
               <div className="flex justify-between">
-                <span>Native Resolution</span>
-                <span className="font-mono text-zinc-200">720p @ 30 FPS</span>
+                <span>Device</span>
+                <span className="font-mono text-zinc-200">{health?.device || "-"}</span>
               </div>
               <div className="flex justify-between">
-                <span>Continuation Support</span>
-                <span className="font-mono text-purple-400">Pretrained Native</span>
+                <span>Memory mode</span>
+                <span className="font-mono text-zinc-200">{health?.memory_mode || "-"}</span>
               </div>
               <div className="flex justify-between">
-                <span>Memory Offloading</span>
-                <span className="font-mono text-emerald-400">CPU-Offload Active</span>
+                <span>Deps installed</span>
+                <span className="font-mono text-zinc-200">{health ? (health.deps_installed ? "Yes" : "No") : "-"}</span>
               </div>
             </div>
           </div>
