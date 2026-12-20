@@ -18,6 +18,7 @@ from videogen_mcp.services.align import align_words, words_to_sentences
 from videogen_mcp.services.cache import cache_path, is_cached
 from videogen_mcp.services.compose import compose_video
 from videogen_mcp.services.critic import critique_video, refetch_queries
+from videogen_mcp.services.muse_video import clip_duration as muse_clip_duration
 from videogen_mcp.services.planner import plan_video
 
 
@@ -194,6 +195,8 @@ async def _fetch_scene_footage(
     excluded = exclude or set()
 
     for clip in clips:
+        if stock_name == "muse":
+            clip.duration = float(muse_clip_duration(scene.duration_target))
         cached = is_cached(clip.url)
         if cached:
             if cached in excluded:
