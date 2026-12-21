@@ -6,6 +6,7 @@ from videogen_mcp.config import get_settings
 from videogen_mcp.services.bfl_video import bfl_backend_status, bfl_configured
 from videogen_mcp.services.google_video import google_backend_status
 from videogen_mcp.services.jellyfin_library import jellyfin_configured, probe_jellyfin
+from videogen_mcp.services.muse_video import muse_backend_status, muse_configured
 from videogen_mcp.services.plex_library import plex_configured, probe_plex
 
 _FREE_STOCK = frozenset({"pexels", "pixabay", "coverr", "mixkit", "nasa"})
@@ -46,6 +47,7 @@ async def stock_footage_status() -> dict:
     veo_status = await google_backend_status("veo")
     omni_status = await google_backend_status("omni")
     flux_status = await bfl_backend_status()
+    muse_status = await muse_backend_status()
     jellyfin_ok, jellyfin_msg = await probe_jellyfin()
     plex_ok, plex_msg = await probe_plex()
 
@@ -59,6 +61,7 @@ async def stock_footage_status() -> dict:
         or (active == "veo" and veo_status["ready"])
         or (active == "omni" and omni_status["ready"])
         or (active == "flux" and flux_status["ready"])
+        or (active == "muse" and muse_status["ready"])
         or (active == "jellyfin" and jellyfin_ok)
         or (active == "plex" and plex_ok)
     )
@@ -90,6 +93,8 @@ async def stock_footage_status() -> dict:
         hint = str(omni_status["hint"])
     elif active == "flux":
         hint = str(flux_status["hint"])
+    elif active == "muse":
+        hint = str(muse_status["hint"])
     elif active == "jellyfin":
         hint = jellyfin_msg if jellyfin_configured() else "Set JELLYFIN_SERVER_URL + JELLYFIN_API_KEY."
         if jellyfin_ok:
@@ -126,6 +131,9 @@ async def stock_footage_status() -> dict:
         "flux_ready": flux_status["ready"],
         "flux_hint": flux_status["hint"],
         "bfl_configured": bfl_configured(),
+        "muse_ready": muse_status["ready"],
+        "muse_hint": muse_status["hint"],
+        "muse_configured": muse_configured(),
         "jellyfin_ready": jellyfin_ok,
         "jellyfin_hint": jellyfin_msg,
         "jellyfin_configured": jellyfin_configured(),

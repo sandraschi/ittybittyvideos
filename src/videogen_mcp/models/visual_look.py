@@ -6,7 +6,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field
 
-AI_STOCK_PROVIDERS = frozenset({"localgen", "cogvideo", "veo", "omni", "flux"})
+AI_STOCK_PROVIDERS = frozenset({"localgen", "cogvideo", "veo", "omni", "flux", "muse"})
 
 LOOK_CATALOG: dict[str, list[dict[str, str]]] = {
     "styles": [

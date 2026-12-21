@@ -92,6 +92,7 @@ export default function SettingsPage() {
   const [googleProject, setGoogleProject] = useState("");
   const [googleMcpUrl, setGoogleMcpUrl] = useState("http://127.0.0.1:11014");
   const [bflApiKey, setBflApiKey] = useState("");
+  const [modelApiKey, setModelApiKey] = useState("");
   const [jellyfinUrl, setJellyfinUrl] = useState("http://127.0.0.1:8096");
   const [jellyfinKey, setJellyfinKey] = useState("");
   const [plexUrl, setPlexUrl] = useState("http://127.0.0.1:32400");
@@ -113,6 +114,7 @@ export default function SettingsPage() {
     setPlexToken(data.settings.plex_token_set ? SECRET_MASK : "");
     setGoogleApiKey(data.settings.google_api_key_set ? SECRET_MASK : "");
     setBflApiKey(data.settings.bfl_api_key_set ? SECRET_MASK : "");
+    setModelApiKey(data.settings.model_api_key_set ? SECRET_MASK : "");
     setEdgeVoice(data.settings.edge_tts_voice);
     setPexelsKey(data.settings.pexels_api_key_set ? SECRET_MASK : "");
     setPixabayKey(data.settings.pixabay_api_key_set ? SECRET_MASK : "");
@@ -248,6 +250,9 @@ export default function SettingsPage() {
     }
     if (bflApiKey && bflApiKey !== SECRET_MASK) {
       payload.bfl_api_key = bflApiKey;
+    }
+    if (modelApiKey && modelApiKey !== SECRET_MASK) {
+      payload.model_api_key = modelApiKey;
     }
     if (jellyfinUrl) payload.jellyfin_server_url = jellyfinUrl;
     if (jellyfinKey && jellyfinKey !== SECRET_MASK) payload.jellyfin_api_key = jellyfinKey;
@@ -426,6 +431,7 @@ export default function SettingsPage() {
             <option value="veo">Google Veo 3.x (cloud AI)</option>
             <option value="omni">Gemini Omni Flash (cloud AI)</option>
             <option value="flux">FLUX 3.1 Video (BFL cloud AI)</option>
+            <option value="muse">Muse Video 2 (Meta cloud AI)</option>
             <option value="localgen">LocalGen - Wan 2.2 (2026)</option>
             <option value="cogvideo">LocalGen (legacy id: cogvideo)</option>
             <option value="jellyfin">Jellyfin — your library</option>
@@ -490,6 +496,28 @@ export default function SettingsPage() {
                 value={bflApiKey}
                 onChange={setBflApiKey}
                 placeholder={data?.settings.bfl_api_key_set ? SECRET_MASK : "BFL key (dashboard.bfl.ai)"}
+              />
+            </label>
+          </div>
+        )}
+
+        {stockProvider === "muse" && (
+          <div className="space-y-3 rounded-md border border-zinc-800 bg-zinc-950/50 p-4">
+            <p className="text-xs text-zinc-400">
+              <strong className="text-zinc-200">Muse Video 2</strong> - Meta Model API. 4-30 s clips with
+              synchronized audio at 720p. $0.08/s of output. Extending a clip also bills $0.08/s of the
+              previous clip.
+            </p>
+            <label className="block text-sm max-w-lg">
+              <span className="text-zinc-500">
+                Meta Model API key{" "}
+                {data?.settings.model_api_key_hint ? `(current ${data.settings.model_api_key_hint})` : ""}
+              </span>
+              <SecretInput
+                inputClassName="w-full rounded-md bg-zinc-950 border border-zinc-700 px-3 py-2 pr-10 text-sm font-mono"
+                value={modelApiKey}
+                onChange={setModelApiKey}
+                placeholder={data?.settings.model_api_key_set ? SECRET_MASK : "MODEL_API_KEY (dev.meta.ai)"}
               />
             </label>
           </div>
