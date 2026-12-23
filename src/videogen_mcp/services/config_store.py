@@ -39,6 +39,8 @@ ENV_KEYS_ORDER = [
     "BFL_VIDEO_MODEL",
     "BFL_MODE",
     "BFL_RESOLUTION",
+    "MODEL_API_KEY",
+    "MUSE_VIDEO_MODEL",
     "JELLYFIN_SERVER_URL",
     "JELLYFIN_API_KEY",
     "PLEX_URL",
@@ -65,6 +67,7 @@ SECRET_KEYS = frozenset(
         "LMSTUDIO_API_KEY",
         "GOOGLE_API_KEY",
         "BFL_API_KEY",
+        "MODEL_API_KEY",
         "JELLYFIN_API_KEY",
         "PLEX_TOKEN",
     }
@@ -112,6 +115,9 @@ class SettingsPublic(BaseModel):
     bfl_api_key_set: bool = False
     bfl_api_key_hint: str = ""
     flux_ready: bool = False
+    model_api_key_set: bool = False
+    model_api_key_hint: str = ""
+    muse_ready: bool = False
     jellyfin_server_url: str = ""
     jellyfin_api_key_set: bool = False
     jellyfin_api_key_hint: str = ""
@@ -151,6 +157,8 @@ class SettingsUpdate(BaseModel):
     bfl_video_model: str | None = None
     bfl_mode: str | None = None
     bfl_resolution: str | None = None
+    model_api_key: str | None = None
+    muse_video_model: str | None = None
     jellyfin_server_url: str | None = None
     jellyfin_api_key: str | None = None
     plex_url: str | None = None
@@ -250,6 +258,8 @@ def settings_update_to_env(payload: SettingsUpdate) -> dict[str, str | None]:
         "bfl_video_model": "BFL_VIDEO_MODEL",
         "bfl_mode": "BFL_MODE",
         "bfl_resolution": "BFL_RESOLUTION",
+        "model_api_key": "MODEL_API_KEY",
+        "muse_video_model": "MUSE_VIDEO_MODEL",
         "jellyfin_server_url": "JELLYFIN_SERVER_URL",
         "jellyfin_api_key": "JELLYFIN_API_KEY",
         "plex_url": "PLEX_URL",
