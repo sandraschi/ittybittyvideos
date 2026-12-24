@@ -11,6 +11,7 @@ Versioning tracks the Python package in `pyproject.toml`.
 
 ### Added
 
+- **Muse Video 2 (Meta Model API)** as a stock provider (`VIDEOGEN_STOCK_PROVIDER=muse`): `services/muse_video.py`, `providers/stock_muse.py`. Hosted clips, 4-30 s with synchronized audio at 720p. Needs `MODEL_API_KEY` (Settings -> stock provider -> Muse Video 2). `$0.08/s` output; extending a clip also bills `$0.08/s` of the previous clip. Short video can request 4-30 s per clip and `muse_extend` to continue each clip from the last Muse id. Registered in the provider list, Settings UI, stock status and the AI stock look providers.
 - **FLUX 3.1 Video (Black Forest Labs)** as a stock provider (`VIDEOGEN_STOCK_PROVIDER=flux`): `services/bfl_video.py`, `providers/stock_flux.py`. Hosted reference-to-video, 5-20 s per clip with synchronized audio, `hd`/`fhd`/`qhd`/`uhd`, `quality`/`fast` (`BFL_MODE`, `BFL_RESOLUTION`). Needs `BFL_API_KEY` (Settings -> stock provider -> FLUX 3.1 Video). Registered in the provider list, Settings UI, stock status and the AI stock look providers.
 
 ### Removed

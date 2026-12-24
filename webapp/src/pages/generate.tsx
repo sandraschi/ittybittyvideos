@@ -68,6 +68,8 @@ export default function Generate() {
   const [script, setScript] = useState("");
   const [aspect, setAspect] = useState("9:16");
   const [paragraphs, setParagraphs] = useState(DEFAULT_SHORT_PARAGRAPHS);
+  const [clipSec, setClipSec] = useState(SHORT_CLIP_SEC);
+  const [museExtend, setMuseExtend] = useState(false);
   const [fromLibrary, setFromLibrary] = useState(false);
   const [director, setDirector] = useState<DirectorState>({
     structure: "",
@@ -78,6 +80,15 @@ export default function Generate() {
 
   const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: getSettings });
   const stockProvider = settings?.settings.videogen_stock_provider ?? "pexels";
+  const museActive = stockProvider === "muse";
+  const clipDuration = museActive ? clipSec : SHORT_CLIP_SEC;
+  const museUsd = (() => {
+    if (!museActive) return 0;
+    const clips = paragraphs;
+    const output = clips * clipDuration * 0.08;
+    const input = museExtend && clips > 1 ? (clips - 1) * clipDuration * 0.08 : 0;
+    return output + input;
+  })();
 
   useEffect(() => {
     const s = location.state as PromptNavState | null;
@@ -104,7 +115,8 @@ export default function Generate() {
           script: script.trim(),
           aspect,
           paragraph_count: paragraphs,
-          clip_duration: SHORT_CLIP_SEC,
+          clip_duration: clipDuration,
+          muse_extend: museActive ? museExtend : undefined,
         });
       }
       return generateVideo({
@@ -112,7 +124,8 @@ export default function Generate() {
         llm_provider: mode,
         aspect,
         paragraph_count: paragraphs,
-        clip_duration: SHORT_CLIP_SEC,
+        clip_duration: clipDuration,
+        muse_extend: museActive ? museExtend : undefined,
         structure: director.structure || undefined,
         style_notes: director.styleNotes || undefined,
         intro: director.intro || undefined,
@@ -206,7 +219,11 @@ export default function Generate() {
                 </option>
               ))}
             </select>
-            <span className="text-[11px] text-zinc-600 mt-0.5 block">{shortLengthHint(paragraphs)}</span>
+            <span className="text-[11px] text-zinc-600 mt-0.5 block">
+              {museActive
+                ? `≈ ${paragraphs * clipDuration} sec · ${paragraphs} Muse clips`
+                : shortLengthHint(paragraphs)}
+            </span>
           </label>
           <label className="block text-sm">
             <span className="text-zinc-400">Aspect</span>
@@ -220,6 +237,38 @@ export default function Generate() {
             </select>
           </label>
         </div>
+
+        {museActive && (
+          <div className="space-y-3 rounded-md border border-zinc-800 bg-zinc-950/50 p-3">
+            <label className="block text-sm">
+              <span className="text-zinc-400">Muse clip length</span>
+              <select
+                className="mt-1 w-full rounded-md bg-zinc-950 border border-zinc-700 px-3 py-2 text-sm"
+                value={clipSec}
+                onChange={(e) => setClipSec(Number(e.target.value))}
+              >
+                <option value={4}>4 Seconds</option>
+                <option value={5}>5 Seconds</option>
+                <option value={8}>8 Seconds</option>
+                <option value={10}>10 Seconds</option>
+                <option value={15}>15 Seconds</option>
+                <option value={30}>30 Seconds (max)</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm text-zinc-300">
+              <input
+                type="checkbox"
+                checked={museExtend}
+                onChange={(e) => setMuseExtend(e.target.checked)}
+              />
+              Extend each clip from the previous Muse clip
+            </label>
+            <p className="text-[11px] text-zinc-500">
+              About ${museUsd.toFixed(2)} at $0.08/s of output
+              {museExtend ? " plus $0.08/s of each previous clip" : ""}. 720p with audio.
+            </p>
+          </div>
+        )}
 
         <DirectorOptions
           value={director}
