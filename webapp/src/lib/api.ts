@@ -118,6 +118,7 @@ export async function generateVideo(body: {
   voice?: string;
   clip_duration?: number;
   paragraph_count?: number;
+  muse_extend?: boolean;
   visual_style?: string;
   visual_material?: string;
   visual_tone?: string;
@@ -312,6 +313,9 @@ export interface AppSettings {
   bfl_api_key_set?: boolean;
   bfl_api_key_hint?: string;
   flux_ready?: boolean;
+  model_api_key_set?: boolean;
+  model_api_key_hint?: string;
+  muse_ready?: boolean;
   jellyfin_server_url?: string;
   jellyfin_api_key_set?: boolean;
   jellyfin_api_key_hint?: string;
@@ -350,6 +354,7 @@ export interface SettingsSavePayload {
   cogvideo_url?: string;
   google_api_key?: string;
   bfl_api_key?: string;
+  model_api_key?: string;
   google_cloud_project?: string;
   google_cloud_location?: string;
   google_ai_mcp_url?: string;
