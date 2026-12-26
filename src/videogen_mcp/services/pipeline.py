@@ -21,6 +21,7 @@ from videogen_mcp.services.align import align_words, words_to_sentences
 from videogen_mcp.services.audio import detect_beats, snap_cut_durations
 from videogen_mcp.services.cache import cache_path, is_cached
 from videogen_mcp.services.compose import compose_video
+from videogen_mcp.services.muse_video import clip_duration as muse_clip_duration
 from videogen_mcp.services.overlay import overlay_talking_head
 
 
@@ -184,6 +185,8 @@ async def _fetch_footage(job_id: str, script: VideoScript, request: GenerateRequ
     look = request.visual_look()
     all_paths: list[Path] = []
     seen_sources: set[str] = set()
+    last_muse_id = ""
+    needed = request.paragraph_count if stock_name == "muse" else request.paragraph_count * 2
 
     for segment in script.segments:
         query = apply_visual_look_to_query(" ".join(segment.search_terms[:2]), look, stock_name)
@@ -194,18 +197,28 @@ async def _fetch_footage(job_id: str, script: VideoScript, request: GenerateRequ
                 continue
             seen_sources.add(clip.source)
 
+            if stock_name == "muse":
+                clip.duration = float(muse_clip_duration(request.clip_duration))
+
             cached = is_cached(clip.url)
             if cached:
-                all_paths.append(cached)
+                downloaded = cached
             else:
                 dest = cache_path(clip.url)
+                if stock_name == "muse" and request.muse_extend and last_muse_id:
+                    dest.with_suffix(".prev_muse_id").write_text(last_muse_id, encoding="utf-8")
                 downloaded = await stock.download(clip, dest)
-                all_paths.append(downloaded)
+            all_paths.append(downloaded)
 
-            if len(all_paths) >= request.paragraph_count * 2:
+            if stock_name == "muse":
+                muse_id_path = Path(downloaded).with_suffix(".muse_id")
+                if muse_id_path.is_file():
+                    last_muse_id = muse_id_path.read_text(encoding="utf-8").strip()
+
+            if len(all_paths) >= needed:
                 break
 
-        if len(all_paths) >= request.paragraph_count * 2:
+        if len(all_paths) >= needed:
             break
 
     if not all_paths:
