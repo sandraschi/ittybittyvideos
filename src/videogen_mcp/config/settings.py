@@ -51,6 +51,12 @@ class Settings(BaseSettings):
     bfl_mode: str = "quality"  # quality | fast
     bfl_resolution: str = "hd"  # hd | fhd | qhd | uhd
 
+    # Muse Video 2 (Meta Model API) - hosted clips, 4-30 s with audio, 720p.
+    # Docs checked 2026-12-19: https://dev.meta.ai/docs/muse-video.
+    model_api_key: str = ""
+    muse_api_url: str = "https://api.meta.ai/v1"
+    muse_video_model: str = "muse-video-2.0"
+
     jellyfin_server_url: str = ""
     jellyfin_url: str = ""
     jellyfin_api_key: str = ""
