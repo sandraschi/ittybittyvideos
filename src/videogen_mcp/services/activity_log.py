@@ -7,7 +7,7 @@ import io
 import json
 import os
 from collections import deque
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from threading import Lock
 from typing import Any, Literal
 
@@ -20,6 +20,11 @@ _DEFAULT_MAX = 2000
 _max_entries = max(100, min(int(os.environ.get("VIDEOGEN_LOG_MAX_ENTRIES", str(_DEFAULT_MAX))), 50_000))
 _lock = Lock()
 _entries: deque[dict[str, Any]] = deque(maxlen=_max_entries)
+_last_stamp = datetime.fromtimestamp(0, UTC)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
 
 
 def max_entries() -> int:
@@ -42,15 +47,18 @@ def log_activity(
     level: str | None = None,
     meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    entry = {
-        "id": f"{datetime.now(UTC).timestamp():.6f}",
-        "timestamp": datetime.now(UTC).isoformat(),
-        "level": _normalize_level(level),
-        "kind": kind,
-        "detail": detail,
-        "meta": meta or {},
-    }
+    global _last_stamp
     with _lock:
+        # The Windows clock can return the same time twice; ids must still increase.
+        _last_stamp = max(_now(), _last_stamp + timedelta(microseconds=1))
+        entry = {
+            "id": f"{_last_stamp.timestamp():.6f}",
+            "timestamp": _last_stamp.isoformat(timespec="microseconds"),
+            "level": _normalize_level(level),
+            "kind": kind,
+            "detail": detail,
+            "meta": meta or {},
+        }
         _entries.appendleft(entry)
     return entry
 
