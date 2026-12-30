@@ -114,6 +114,10 @@ if FastMCP:
         visual_style: Annotated[str, Field(description="AI footage style preset (see videogen_visual_look).")] = "",
         visual_material: Annotated[str, Field(description="AI footage material preset.")] = "",
         visual_tone: Annotated[str, Field(description="AI footage tone preset.")] = "",
+        muse_extend: Annotated[
+            bool,
+            Field(description="Muse only: continue each clip from the previous Muse clip."),
+        ] = False,
     ) -> dict:
         """Generate a short video from a topic or script.
 
@@ -141,6 +145,7 @@ if FastMCP:
             visual_style=visual_style,
             visual_material=visual_material,
             visual_tone=visual_tone,
+            muse_extend=muse_extend,
         )
         job = await generate_video(req)
         return {
