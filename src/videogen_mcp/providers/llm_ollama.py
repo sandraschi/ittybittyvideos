@@ -45,7 +45,7 @@ class OllamaLLMProvider(OpenAILLMProvider):
         models = await client.models.list()
         if models.data:
             return models.data[0].id
-        return "llama3.2:3b"
+        return "gemma4:12b"
 
     async def health_check(self) -> bool:
         try:

@@ -27,7 +27,7 @@ Used when **Generate** mode is a cloud/local LLM topic (not custom script).
 | `OPENAI_API_KEY` | openai | GPT-family scripts |
 | `LMSTUDIO_BASE_URL` | lmstudio | e.g. `http://127.0.0.1:1234/v1` |
 | `OLLAMA_BASE_URL` | ollama | e.g. `http://127.0.0.1:11434` |
-| `OLLAMA_MODEL` | ollama | Model tag, e.g. `llama3.2` |
+| `OLLAMA_MODEL` | ollama | Model tag, e.g. `gemma4:12b` |
 
 **Custom script mode** skips the LLM entirely — paste narration text on the Generate page.
 

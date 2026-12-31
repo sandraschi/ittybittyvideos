@@ -28,7 +28,7 @@ Used for **topic → narration** on short jobs and **chapter planning** on mid-l
 |-----|--------|------------------|---------------|----------------|
 | `deepseek` | `llm_deepseek.py` | `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL` | `deepseek-chat` | [Platform](https://platform.deepseek.com/) · [API docs](https://api-docs.deepseek.com/) |
 | `openai` | `llm_openai.py` | `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` | `gpt-4o-mini` | [Platform](https://platform.openai.com/) |
-| `ollama` | `llm_ollama.py` | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | `llama3.2` | [ollama.com](https://ollama.com/) · [API](https://docs.ollama.com/api) |
+| `ollama` | `llm_ollama.py` | `OLLAMA_BASE_URL`, `OLLAMA_MODEL` | `gemma4:12b` | [ollama.com](https://ollama.com/) · [API](https://docs.ollama.com/api) |
 | `lmstudio` | `llm_lmstudio.py` | `LMSTUDIO_BASE_URL`, `LMSTUDIO_MODEL` | (from server) | [lmstudio.ai](https://lmstudio.ai/) |
 | `qwen` | `llm_qwen.py` | `QWEN_API_KEY`, `QWEN_BASE_URL`, `QWEN_MODEL` | `qwen-plus` | [DashScope](https://help.aliyun.com/zh/dashscope/) |
 **Mid-length planner** (`services/planner.py`) uses `VIDEOGEN_LLM_PROVIDER` and the matching model env — not a hardcoded OpenAI path (Fable fix, uncommitted WIP).
